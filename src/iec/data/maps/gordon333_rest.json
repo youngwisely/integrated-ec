@@ -1,0 +1,141 @@
+{
+ "map": "gordon333_rest",
+ "maps_version": "1",
+ "atlas": "gordon333",
+ "atlas_name": "Gordon 2016, 333 parcels",
+ "species": "human",
+ "state": "rest",
+ "n_regions": 333,
+ "region_order": "left hemisphere first: indices 0-160 left (161 parcels), 161-332 right (172 parcels). Regions are in the atlas file's key order, cortex only, never reordered; use the hemisphere column, not the names, to split hemispheres.",
+ "hemisphere_runs": [
+  [
+   "L",
+   161
+  ],
+  [
+   "R",
+   172
+  ]
+ ],
+ "atlas_file": "Gordon333.32k_fs_LR_Tian_Subcortex_S2.dlabel.nii",
+ "atlas_file_md5": "a42c00b51dbd4a978dc1e25086bf7a9a",
+ "keys": "Keys are those of the atlas file above, which combines the cortical parcellation with the Tian S2 subcortex: its keys 1-32 are subcortical regions, not included here; the cortical keys run 33-365 in the order shipped.",
+ "cohort": "Human Connectome Project young adult",
+ "registration": "MSMAll",
+ "surface": "32k_fs_LR",
+ "session": "REST1 (LR and RL)",
+ "cortex_only": true,
+ "n_people": 220,
+ "construction": {
+  "var": "REST1 LR and RL kept apart, each run demeaned and not rescaled (the parcel series on the paper's scale: every grayordinate z-scored within its run, then the parcel mean), ridge alpha 500/2399 per lag pair (lambda 499.8 over 2398 lag pairs), shrunk to zero, diagonal zero",
+  "ridge_lambda": 499.79157982492706,
+  "lag_pairs": 2398,
+  "alpha": 0.20842017507294705,
+  "scaling": "max"
+ },
+ "fask": {
+  "n_subsamples": 100,
+  "subsample": "half length",
+  "per_person_floor": 0.1,
+  "group_presence": 0.1
+ },
+ "weights": "the published mixing weights (iec.weights)",
+ "threshold_p": 0.15,
+ "readout": {
+  "level": "the group hierarchy read as the paper reads it: hierarchy_levels(iec, p=0.15, atlas='gordon333'), the V1 rows (reference_rows) fixed at 0, least squares on the kept edges, winsorized at the 99th percentile and rescaled to [0, 10]. Here it is this toolbox's rebuild from the 220 HCP people (the group asset's iec_paper); no published map exists for this atlas."
+ },
+ "nan_regions": {
+  "level": [
+   122,
+   286,
+   296
+  ]
+ },
+ "reference_rows": {
+  "rows": [
+   14,
+   15,
+   16,
+   139,
+   174
+  ],
+  "names": [
+   "Parcel_15",
+   "Parcel_16",
+   "Parcel_17",
+   "Parcel_140",
+   "Parcel_175"
+  ],
+  "rule": "the parcels of each hemisphere with more than half of their cortical vertices inside HCP-MMP1.0 V1 (R_V1_ROI and L_V1_ROI) on the fs_LR 32k surface, all fixed at 0",
+  "overlap_share": [
+   0.9465,
+   0.6154,
+   1.0,
+   0.5734,
+   0.8977
+  ]
+ },
+ "table": {
+  "file": "gordon333_rest.tsv",
+  "sha256": "22b0e3f2af6bf8634d09f0709706f30ef24a6e7bb0183707d9c80bac86440ca6",
+  "columns": [
+   "index",
+   "key",
+   "name",
+   "hemisphere",
+   "level"
+  ],
+  "missing_value": "nan"
+ },
+ "group_asset": {
+  "file": "gordon333_rest_group.npz",
+  "sha256": "be16f9ec6714fa5673cc8073076cc1292290d25acd858a481790f703e2059879",
+  "bytes": 848244,
+  "arrays": [
+   "iec_paper",
+   "var_paper",
+   "fask",
+   "keys",
+   "names",
+   "hemisphere"
+  ],
+  "orientation": "n x n, rows are targets and columns sources: M[t, s] is s -> t"
+ },
+ "default_column": "level",
+ "level_source": "rebuild",
+ "rebuild_vs_published": {
+  "spearman": 0.7537982360615111,
+  "readout": "level against the MMP-360 published hierarchy (level_published) projected onto this atlas: each parcel takes the overlap-weighted mean of the HCP-MMP1.0 areas its cortical vertices carry",
+  "p_spin": 0.00019998000199980003,
+  "n_spin": 10000,
+  "n_regions": 330,
+  "vs_mmp360_rebuild_projected": {
+   "spearman": 0.746836403595588,
+   "p_spin": 0.00019998000199980003,
+   "n_regions": 330
+  }
+ },
+ "notes": [
+  "level is NaN at index 122, 286, 296 (Parcel_123, Parcel_287, Parcel_297): these regions have no path in the kept-edge graph to a V1 row.",
+  "Gordon parcels are named Parcel_1 to Parcel_333; no network (community) labels are included."
+ ],
+ "centroids": {
+  "file": "gordon333_centroids.csv",
+  "sha256": "c6ce6aafd7045ce1c01e8ed227b3080ffd575d060584a09c38c52f2ac5f1506f",
+  "dlabel": "Gordon333.32k_fs_LR_Tian_Subcortex_S2.dlabel.nii",
+  "dlabel_md5": "a42c00b51dbd4a978dc1e25086bf7a9a",
+  "spheres": [
+   "tpl-fsLR_den-32k_hemi-L_sphere.surf.gii",
+   "tpl-fsLR_den-32k_hemi-R_sphere.surf.gii"
+  ],
+  "columns": [
+   "index",
+   "key",
+   "hemisphere",
+   "x",
+   "y",
+   "z"
+  ],
+  "how": "mean of each parcel's sphere vertices, scaled to unit length; hemisphere from the vertices' brain structure (iec.nulls.sphere_centroids)"
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "map": "schaefer400_rest",
+ "maps_version": "1",
+ "atlas": "schaefer400",
+ "atlas_name": "Schaefer 2018, 400 parcels, 7 networks",
+ "species": "human",
+ "state": "rest",
+ "n_regions": 400,
+ "region_order": "left hemisphere first: indices 0-199 left, 200-399 right. Regions are in the atlas file's key order, cortex only, never reordered; use the hemisphere column, not the names, to split hemispheres.",
+ "hemisphere_runs": [
+  [
+   "L",
+   200
+  ],
+  [
+   "R",
+   200
+  ]
+ ],
+ "atlas_file": "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2.dlabel.nii",
+ "atlas_file_md5": "8a6b60938d4774021e8b0e98ea98c4c4",
+ "keys": "Keys are those of the atlas file above, which combines the cortical parcellation with the Tian S2 subcortex: its keys 1-32 are subcortical regions, not included here; the cortical keys run 33-432 in the order shipped.",
+ "cohort": "Human Connectome Project young adult",
+ "registration": "MSMAll",
+ "surface": "32k_fs_LR",
+ "session": "REST1 (LR and RL)",
+ "cortex_only": true,
+ "n_people": 220,
+ "construction": {
+  "var": "REST1 LR and RL kept apart, each run demeaned and not rescaled (the parcel series on the paper's scale: every grayordinate z-scored within its run, then the parcel mean), ridge alpha 500/2399 per lag pair (lambda 499.8 over 2398 lag pairs), shrunk to zero, diagonal zero",
+  "ridge_lambda": 499.79157982492706,
+  "lag_pairs": 2398,
+  "alpha": 0.20842017507294705,
+  "scaling": "max"
+ },
+ "fask": {
+  "n_subsamples": 100,
+  "subsample": "half length",
+  "per_person_floor": 0.1,
+  "group_presence": 0.1
+ },
+ "weights": "the published mixing weights (iec.weights)",
+ "threshold_p": 0.15,
+ "readout": {
+  "level": "the group hierarchy read as the paper reads it: hierarchy_levels(iec, p=0.15, atlas='schaefer400'), the V1 rows (reference_rows) fixed at 0, least squares on the kept edges, winsorized at the 99th percentile and rescaled to [0, 10]. Here it is this toolbox's rebuild from the 220 HCP people (the group asset's iec_paper); no published map exists for this atlas."
+ },
+ "nan_regions": {
+  "level": []
+ },
+ "reference_rows": {
+  "rows": [
+   14,
+   17,
+   20,
+   21,
+   214,
+   218,
+   219
+  ],
+  "names": [
+   "7Networks_LH_Vis_15",
+   "7Networks_LH_Vis_18",
+   "7Networks_LH_Vis_21",
+   "7Networks_LH_Vis_22",
+   "7Networks_RH_Vis_15",
+   "7Networks_RH_Vis_19",
+   "7Networks_RH_Vis_20"
+  ],
+  "rule": "the parcels of each hemisphere with more than half of their cortical vertices inside HCP-MMP1.0 V1 (R_V1_ROI and L_V1_ROI) on the fs_LR 32k surface, all fixed at 0",
+  "overlap_share": [
+   0.9236,
+   1.0,
+   0.982,
+   0.6875,
+   0.9238,
+   1.0,
+   0.7273
+  ]
+ },
+ "table": {
+  "file": "schaefer400_rest.tsv",
+  "sha256": "86eb14202e13c9d020a2dd86d0fc7bfa9ff33d996726b913715106fc0bc64eaa",
+  "columns": [
+   "index",
+   "key",
+   "name",
+   "hemisphere",
+   "level"
+  ],
+  "missing_value": "nan"
+ },
+ "group_asset": {
+  "file": "schaefer400_rest_group.npz",
+  "sha256": "89ad6514e551bfef4d13f0e4371ce27abcc972a3628ed49765421c2c4f12e2b5",
+  "bytes": 1224494,
+  "arrays": [
+   "iec_paper",
+   "var_paper",
+   "fask",
+   "keys",
+   "names",
+   "hemisphere"
+  ],
+  "orientation": "n x n, rows are targets and columns sources: M[t, s] is s -> t"
+ },
+ "default_column": "level",
+ "level_source": "rebuild",
+ "rebuild_vs_published": {
+  "spearman": 0.7523181459123042,
+  "readout": "level against the MMP-360 published hierarchy (level_published) projected onto this atlas: each parcel takes the overlap-weighted mean of the HCP-MMP1.0 areas its cortical vertices carry",
+  "p_spin": 0.00019998000199980003,
+  "n_spin": 10000,
+  "n_regions": 400,
+  "vs_mmp360_rebuild_projected": {
+   "spearman": 0.7369216998720713,
+   "p_spin": 0.00019998000199980003,
+   "n_regions": 400
+  }
+ },
+ "notes": [],
+ "centroids": {
+  "file": "schaefer400_centroids.csv",
+  "sha256": "c4002662ec64f51bad8f858832bebc75b1e0fc6e57b1325bfab1170313def7c8",
+  "dlabel": "Schaefer2018_400Parcels_7Networks_order_Tian_Subcortex_S2.dlabel.nii",
+  "dlabel_md5": "8a6b60938d4774021e8b0e98ea98c4c4",
+  "spheres": [
+   "tpl-fsLR_den-32k_hemi-L_sphere.surf.gii",
+   "tpl-fsLR_den-32k_hemi-R_sphere.surf.gii"
+  ],
+  "columns": [
+   "index",
+   "key",
+   "hemisphere",
+   "x",
+   "y",
+   "z"
+  ],
+  "how": "mean of each parcel's sphere vertices, scaled to unit length; hemisphere from the vertices' brain structure (iec.nulls.sphere_centroids)"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "maps_version": "1",
+ "maps": [
+  {
+   "map": "mmp360_rest",
+   "atlas": "mmp360",
+   "species": "human",
+   "state": "rest",
+   "n_regions": 360,
+   "first_hemisphere": "R"
+  },
+  {
+   "map": "schaefer200_rest",
+   "atlas": "schaefer200",
+   "species": "human",
+   "state": "rest",
+   "n_regions": 200,
+   "first_hemisphere": "L"
+  },
+  {
+   "map": "schaefer400_rest",
+   "atlas": "schaefer400",
+   "species": "human",
+   "state": "rest",
+   "n_regions": 400,
+   "first_hemisphere": "L"
+  },
+  {
+   "map": "gordon333_rest",
+   "atlas": "gordon333",
+   "species": "human",
+   "state": "rest",
+   "n_regions": 333,
+   "first_hemisphere": "L"
+  }
+ ]
+}

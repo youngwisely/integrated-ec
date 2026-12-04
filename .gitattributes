@@ -1,0 +1,2 @@
+# Shipped data are checked by sha256: keep their bytes exact on every platform.
+src/iec/data/** -text

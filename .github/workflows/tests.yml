@@ -1,0 +1,48 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-22.04, python: '3.9'}
+          - {os: ubuntu-latest, python: '3.13'}
+          - {os: macos-latest, python: '3.12'}
+          - {os: windows-latest, python: '3.12'}
+    runs-on: ${{ matrix.os }}
+    env:
+      IEC_REQUIRE_CIFTI: '1'  # nibabel is installed, so the CIFTI tests must run, not skip
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e ".[cifti]"
+      - run: python tests/run_tests.py
+
+  wheel:
+    # build the wheel, install it into a fresh venv and run the tests from outside the repo, against the installed copy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install build
+      - run: python -m build
+      - run: python -m venv "$RUNNER_TEMP/venv"
+      - run: |
+          WHEEL=$(ls dist/*.whl)
+          "$RUNNER_TEMP/venv/bin/python" -m pip install "${WHEEL}[cifti]"
+          cp -r tests "$RUNNER_TEMP/tests"
+      - name: tests against the installed wheel
+        working-directory: ${{ runner.temp }}
+        env:
+          IEC_TEST_INSTALLED: '1'
+          IEC_REQUIRE_CIFTI: '1'
+        run: '"$RUNNER_TEMP/venv/bin/python" tests/run_tests.py'

@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: "Please cite the paper below and, for FASK, Sanchez-Romero et al. 2019 (listed under references)."
+title: "integrated-ec: integrated effective connectivity (iEC) from regional time series"
+type: software
+authors:
+  - family-names: Oh
+    given-names: Younghyun
+repository-code: "https://github.com/youngwisely/integrated-ec"
+license: MIT
+version: 1.0.0
+keywords:
+  - effective connectivity
+  - fMRI
+  - cortical hierarchy
+  - FASK
+  - VAR
+preferred-citation:
+  type: article
+  title: "State-dependent signal flow hierarchy in the human cerebral cortex"
+  authors:
+    - {family-names: Oh, given-names: Younghyun}
+    - {family-names: Ann, given-names: Yejin}
+    - {family-names: Lee, given-names: Jae-Joong}
+    - {family-names: Ito, given-names: Takuya}
+    - {family-names: Froudist-Walsh, given-names: Sean}
+    - {family-names: Paquola, given-names: Casey}
+    - {family-names: Milham, given-names: Michael}
+    - {family-names: Spreng, given-names: R. Nathan}
+    - {family-names: Margulies, given-names: Daniel}
+    - {family-names: Bernhardt, given-names: Boris}
+    - {family-names: Woo, given-names: Choong-Wan}
+    - {family-names: Hong, given-names: Seok-Jun}
+  journal: "Nature Neuroscience"
+  year: 2026
+  doi: "10.1038/s41593-026-02389-8"
+references:
+  - type: article
+    title: "Estimating feedforward and feedback effective connections from fMRI time series: Assessments of statistical methods"
+    authors:
+      - {family-names: Sanchez-Romero, given-names: R.}
+      - {family-names: Ramsey, given-names: J. D.}
+      - {family-names: Zhang, given-names: K.}
+      - {family-names: Glymour, given-names: M. R. K.}
+      - {family-names: Huang, given-names: B.}
+      - {family-names: Glymour, given-names: C.}
+    journal: "Network Neuroscience"
+    volume: 3
+    issue: 2
+    start: 274
+    end: 306
+    year: 2019
+    doi: "10.1162/netn_a_00061"

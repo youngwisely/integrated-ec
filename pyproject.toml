@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools-scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "integrated-ec"
+dynamic = ["version"]
+description = "Integrated effective connectivity (iEC) from regional time series"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Younghyun Oh"}]
+keywords = ["effective connectivity", "fMRI", "network neuroscience", "causal discovery", "FASK", "VAR", "cortical hierarchy"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.22", "scipy"]  # numpy 1.22: np.percentile(method=)
+
+[project.optional-dependencies]
+cifti = ["nibabel>=5"]
+fast = ["numba"]  # FASK's adjacency search compiled, with the same graphs
+plot = ["matplotlib", "surfplot", "neuromaps"]  # drawing a map on the cortex
+
+[project.urls]
+Homepage = "https://github.com/youngwisely/integrated-ec"
+Repository = "https://github.com/youngwisely/integrated-ec"
+Issues = "https://github.com/youngwisely/integrated-ec/issues"
+Changelog = "https://github.com/youngwisely/integrated-ec/blob/main/CHANGELOG.md"
+Paper = "https://doi.org/10.1038/s41593-026-02389-8"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+iec = ["data/maps/*", "data/examples/*"]
+
+[tool.setuptools_scm]
+fallback_version = "1.0.0.dev0"

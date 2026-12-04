@@ -1,0 +1,128 @@
+{
+ "map": "mmp360_rest",
+ "maps_version": "1",
+ "atlas": "mmp360",
+ "atlas_name": "HCP-MMP1.0 (Glasser, 360 areas)",
+ "species": "human",
+ "state": "rest",
+ "n_regions": 360,
+ "region_order": "right hemisphere first: indices 0-179 are R_ areas and 180-359 L_ areas, twin areas 180 apart (in the cortex-only HCP dlabel, keys 1-180 are R_ areas). Regions are in the atlas file's key order, cortex only, never reordered; use the hemisphere column, not the names, to split hemispheres.",
+ "hemisphere_runs": [
+  [
+   "R",
+   180
+  ],
+  [
+   "L",
+   180
+  ]
+ ],
+ "atlas_file": "Q1-Q6_RelatedValidation210.CorticalAreas_dil_Final_Final_Areas_Group_Colors.32k_fs_LR_Tian_Subcortex_S2.dlabel.nii",
+ "atlas_file_md5": "d875475ad6d17596d7457ef62553bce5",
+ "keys": "Keys are those of the atlas file above, which combines the cortical parcellation with the Tian S2 subcortex: its keys 1-32 are subcortical regions, not included here; the cortical keys run 33-392 in the order shipped.",
+ "cohort": "Human Connectome Project young adult",
+ "registration": "MSMAll",
+ "surface": "32k_fs_LR",
+ "session": "REST1 (LR and RL)",
+ "cortex_only": true,
+ "n_people": 220,
+ "construction": {
+  "var": "REST1 LR and RL kept apart, each run demeaned and not rescaled (the parcel series on the paper's scale: every grayordinate z-scored within its run, then the parcel mean), ridge alpha 500/2399 per lag pair (lambda 499.8 over 2398 lag pairs), shrunk to zero, diagonal zero",
+  "ridge_lambda": 499.79157982492706,
+  "lag_pairs": 2398,
+  "alpha": 0.20842017507294705,
+  "scaling": "max"
+ },
+ "fask": {
+  "n_subsamples": 100,
+  "subsample": "half length",
+  "per_person_floor": 0.1,
+  "group_presence": 0.1
+ },
+ "weights": "the published mixing weights (iec.weights)",
+ "threshold_p": 0.15,
+ "readout": {
+  "level": "the group hierarchy read as the paper reads it: hierarchy_levels(iec, p=0.15, atlas='mmp360'), the V1 rows (reference_rows) fixed at 0, least squares on the kept edges, winsorized at the 99th percentile and rescaled to [0, 10]. Here it is the paper's published hierarchy (a copy of level_published), which the paper's released group matrix (iec.datasets.load_paper_iec) read this way reproduces.",
+  "level_published": "mmp360 only: the paper's published resting hierarchy (hierarchyLevels in data/MMP360_resting_hierarchy.mat of the paper's code release), both V1s at 0, on [0, 10]."
+ },
+ "nan_regions": {
+  "level": [],
+  "level_published": []
+ },
+ "reference_rows": {
+  "rows": [
+   0,
+   180
+  ],
+  "names": [
+   "R_V1_ROI",
+   "L_V1_ROI"
+  ],
+  "rule": "the two V1 areas, as the paper reads the hierarchy",
+  "overlap_share": [
+   1.0,
+   1.0
+  ]
+ },
+ "table": {
+  "file": "mmp360_rest.tsv",
+  "sha256": "73afa83abc11ac8a3adac202fcc73915330dbd9ca80d9e7fcaba361b42b4056e",
+  "columns": [
+   "index",
+   "key",
+   "name",
+   "hemisphere",
+   "level",
+   "level_published"
+  ],
+  "missing_value": "nan"
+ },
+ "group_asset": {
+  "file": "mmp360_rest_group.npz",
+  "sha256": "e0c4d5637d9f89a366182aa3855c382f8ec68c1bdfe8384fe4744929c0005847",
+  "bytes": 991734,
+  "arrays": [
+   "iec_paper",
+   "var_paper",
+   "fask",
+   "keys",
+   "names",
+   "hemisphere"
+  ],
+  "orientation": "n x n, rows are targets and columns sources: M[t, s] is s -> t"
+ },
+ "default_column": "level",
+ "level_source": "published",
+ "rebuild_vs_published": {
+  "spearman": 0.9652002928268223,
+  "readout": "this toolbox's rebuild from the 220 HCP people (the group asset's iec_paper), read the same way, against level_published, both with V1 (rows 0 and 180) fixed at 0"
+ },
+ "notes": [
+  "level and level_published are the paper's published hierarchy, which the paper's released group matrix reproduces when read this way. This toolbox's rebuild from the 220 HCP people, read the same way, agrees with it at Spearman 0.9652; the table carries the published map only."
+ ],
+ "published_hierarchy": {
+  "source": "hierarchyLevels in data/MMP360_resting_hierarchy.mat, the paper's code release (github.com/COMBINE-SKKU/SignalFlow_Hierarchy)",
+  "file": "MMP360_resting_hierarchy.mat",
+  "file_md5": "38c17370e2cedd33ba544f914b59ade2",
+  "order": "right hemisphere first (HCP key order, keys 1-180 are R_ areas), as in this table"
+ },
+ "centroids": {
+  "file": "mmp360_centroids.csv",
+  "sha256": "69fc0319bf70ba9e23e16fdb7b4c0c4340988099c4fcb75e984749af0e406128",
+  "dlabel": "Q1-Q6_RelatedValidation210.CorticalAreas_dil_Final_Final_Areas_Group_Colors.32k_fs_LR_Tian_Subcortex_S2.dlabel.nii",
+  "dlabel_md5": "d875475ad6d17596d7457ef62553bce5",
+  "spheres": [
+   "tpl-fsLR_den-32k_hemi-L_sphere.surf.gii",
+   "tpl-fsLR_den-32k_hemi-R_sphere.surf.gii"
+  ],
+  "columns": [
+   "index",
+   "key",
+   "hemisphere",
+   "x",
+   "y",
+   "z"
+  ],
+  "how": "mean of each parcel's sphere vertices, scaled to unit length; hemisphere from the vertices' brain structure (iec.nulls.sphere_centroids)"
+ }
+}
