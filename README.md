@@ -19,6 +19,10 @@ It accompanies the paper: Oh Y, Ann Y, Lee J-J, Ito T, Froudist-Walsh S, Paquola
 Bernhardt B, Woo C-W, Hong S-J. State-dependent signal flow hierarchy in the human cerebral cortex. Nature
 Neuroscience (2026). [doi:10.1038/s41593-026-02389-8](https://doi.org/10.1038/s41593-026-02389-8)
 
+The paper compared nine algorithms from the two families. To run all nine, use their MATLAB and Java code in the
+paper's repository, [COMBINE-SKKU/SignalFlow_Hierarchy](https://github.com/COMBINE-SKKU/SignalFlow_Hierarchy), in the
+folder [`ec_algorithms`](https://github.com/COMBINE-SKKU/SignalFlow_Hierarchy/tree/master/ec_algorithms).
+
 Interactive introduction: https://youngwisely.github.io/integrated-ec/
 
 ## Install
