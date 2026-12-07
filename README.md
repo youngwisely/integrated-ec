@@ -11,8 +11,8 @@ that unites the two families, with their ratio fitted to data. It was validated 
 hierarchy follows the cortex's anatomical ordering.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero_dark.png">
-  <img alt="Four panels, left to right. Two families of algorithms that estimate direction: dynamical systems (ridge VAR), whose dense estimate captures the many weak connections, and graphical models (FASK), whose sparse estimate captures the few strong ones. iEC unites both, shown as the group iEC of the left hemisphere, amplifying and suppressive connections. Connections to levels: upward connections amplify and downward ones suppress, so each connection is fitted by the target's level minus the source's, on the strongest 15%. The signal flow hierarchy on the left hemisphere, from primary sensory to paralimbic cortex." src="docs/img/hero_light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/youngwisely/integrated-ec/main/docs/img/hero_dark.png">
+  <img alt="Four panels, left to right. Two families of algorithms that estimate direction: dynamical systems (ridge VAR), whose dense estimate captures the many weak connections, and graphical models (FASK), whose sparse estimate captures the few strong ones. iEC unites both, shown as the group iEC of the left hemisphere, amplifying and suppressive connections. Connections to levels: upward connections amplify and downward ones suppress, so each connection is fitted by the target's level minus the source's, on the strongest 15%. The signal flow hierarchy on the left hemisphere, from primary sensory to paralimbic cortex." src="https://raw.githubusercontent.com/youngwisely/integrated-ec/main/docs/img/hero_light.png">
 </picture>
 
 It accompanies the paper: Oh Y, Ann Y, Lee J-J, Ito T, Froudist-Walsh S, Paquola C, Milham M, Spreng RN, Margulies D,
@@ -27,7 +27,7 @@ Interactive introduction: https://youngwisely.github.io/integrated-ec/
 
 ## Install
 
-    pip install "integrated-ec[plot] @ git+https://github.com/youngwisely/integrated-ec@v1.0.0"
+    pip install "integrated-ec[plot]"
 
 Python 3.9 or later. The `[plot]` extra adds matplotlib, surfplot and neuromaps for drawing on the cortex, and
 `[cifti]` adds nibabel for reading CIFTI files. Drop `[plot]` for the package alone, which needs only numpy and scipy.
@@ -36,14 +36,16 @@ Python 3.9 or later. The `[plot]` extra adds matplotlib, surfplot and neuromaps 
 
 Group hierarchies from resting HCP data (220 people) ship for HCP-MMP1.0, Schaefer 200 and 400, and Gordon 333:
 `iec.datasets.fetch_hierarchy("mmp360")`. Download the table for your parcellation:
-[HCP-MMP1.0](src/iec/data/maps/mmp360_rest.tsv), [Schaefer 200](src/iec/data/maps/schaefer200_rest.tsv),
-[Schaefer 400](src/iec/data/maps/schaefer400_rest.tsv), [Gordon 333](src/iec/data/maps/gordon333_rest.tsv).
+[HCP-MMP1.0](https://github.com/youngwisely/integrated-ec/blob/main/src/iec/data/maps/mmp360_rest.tsv),
+[Schaefer 200](https://github.com/youngwisely/integrated-ec/blob/main/src/iec/data/maps/schaefer200_rest.tsv),
+[Schaefer 400](https://github.com/youngwisely/integrated-ec/blob/main/src/iec/data/maps/schaefer400_rest.tsv),
+[Gordon 333](https://github.com/youngwisely/integrated-ec/blob/main/src/iec/data/maps/gordon333_rest.tsv).
 The hierarchy follows cortical type in each of them: the less laminated the cortex, the higher it ranks, with
 dysgranular and agranular cortex at the top.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/img/parcellations_dark.png">
-  <img alt="The cortical-type map beside the group iEC hierarchy of the four shipped parcellations, left hemisphere. In every map, dysgranular and agranular cortex rank highest." src="docs/img/parcellations_light.png">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/youngwisely/integrated-ec/main/docs/img/parcellations_dark.png">
+  <img alt="The cortical-type map beside the group iEC hierarchy of the four shipped parcellations, left hemisphere. In every map, dysgranular and agranular cortex rank highest." src="https://raw.githubusercontent.com/youngwisely/integrated-ec/main/docs/img/parcellations_light.png">
 </picture>
 
 Regions keep the atlas file's key order: HCP-MMP1.0 runs right hemisphere first, the others left first. Split
@@ -105,8 +107,10 @@ levels = iec.hierarchy_levels(g['iec'], atlas='mmp360')   # both V1s at 0, as th
 ```
 
 Each matrix has targets in rows and sources in columns. Each person's estimate is a step toward the group: the group
-iEC and its hierarchy are what the paper validated. The [user guide](docs/user-guide.md) starts from your own CIFTI
-files, and [why two estimators](docs/why-two-estimators.md) explains what each one does.
+iEC and its hierarchy are what the paper validated. The
+[user guide](https://github.com/youngwisely/integrated-ec/blob/main/docs/user-guide.md) starts from your own CIFTI
+files, and [why two estimators](https://github.com/youngwisely/integrated-ec/blob/main/docs/why-two-estimators.md)
+explains what each one does.
 
 We recommend the HCP S1200 ICA-FIX release (`hp2000_clean`), or the HCP minimal pipeline for other data, with no
 further filtering, global signal regression or deleted frames.

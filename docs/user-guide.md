@@ -17,7 +17,7 @@ a low-pass removes, FASK needs the skew a band-pass erases (Ramsey, Sanchez-Rome
 needs nibabel:
 
 ```sh
-pip install "integrated-ec[cifti] @ git+https://github.com/youngwisely/integrated-ec@v1.0.0"
+pip install "integrated-ec[cifti]"
 ```
 
 ```python
