@@ -47,12 +47,16 @@ levels = iec.hierarchy_levels(g['iec'], atlas=atlas)           # one level per r
 - **The series.** Build them with `parcellate_run`, or with `iec.parcel_series(data, labels)` on arrays you already
   have. The VAR's ridge assumes their scale, and series z-scored per region or in percent signal change alter the
   VAR's direction.
+- **The dlabel.** It may hold the cortex alone (the Glasser file as released) or the cortex and subcortex;
+  `parcellate_run` matches the cortex by hemisphere and vertex. The shipped HCP-MMP1.0 maps were made with the file
+  named in `iec.datasets.fetch_hierarchy('mmp360')['meta']['atlas_file']`; Glasser files from other releases draw
+  slightly different borders.
 - **Region order.** Parcels come out in the atlas's key order: HCP-MMP1.0 runs right first (index 0 is R_V1, 180 is
   L_V1), Schaefer left first, Gordon 333 161 left then 172 right. Match other sources by region name.
 - **The check.** `check_input` reports how your input differs from the HCP data the defaults come from, and never
   stops a run. `preprocessing` lists the differences that change the estimate, and `differs` the rest.
-- **Run time.** FASK takes most of a person's time. `workers=` spreads it over processes, and the `[fast]` extra
-  (numba) runs it faster with the same graphs.
+- **Run time.** FASK takes most of a person's time. `workers=` spreads it over processes with the same result, from a
+  script or a notebook, and the `[fast]` extra (numba) runs it faster with the same graphs.
 
 Each function's docstring gives its settings. Why iEC unites a VAR and FASK is in
 [why-two-estimators.md](why-two-estimators.md).

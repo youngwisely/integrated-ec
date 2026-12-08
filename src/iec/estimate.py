@@ -269,8 +269,7 @@ def iec_person(X, recipe_name='hcp_rest_mmp360', workers=1, seed=0, n_sub=None, 
 
     seed: sets the FASK subsamples. Give each person their own (for example from their ID), or every person with the
     same scan length gets the same draws and the subsampling noise is shared across the group. workers > 1 runs the
-    FASK subsamples in that many new processes (see iec.fask_frequencies: on macOS and Windows the calling script
-    needs an if __name__ == "__main__": guard).
+    FASK subsamples in that many new processes, with the same result (see iec.fask_frequencies).
 
     backend: FASK's adjacency search. 'auto' (the default) runs the compiled search where numba is installed and
     passes the exactness probe, otherwise the numpy reference. 'python' runs the reference and 'numba' the compiled

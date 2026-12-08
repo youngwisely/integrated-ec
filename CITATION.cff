@@ -7,7 +7,7 @@ authors:
     given-names: Younghyun
 repository-code: "https://github.com/youngwisely/integrated-ec"
 license: MIT
-version: 1.0.0
+version: 1.0.1
 keywords:
   - effective connectivity
   - fMRI

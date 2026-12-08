@@ -117,23 +117,52 @@ def same_grayordinates(axis_a, axis_b):
                 and np.array_equal(axis_a.voxel, axis_b.voxel))
 
 
+def _surface_labels(axis, dlabel_axis, labels):
+    """The dlabel's key for every grayordinate of a dtseries' brain-model axis, 0 off the cortical surface.
+
+    When the two axes list the same grayordinates, the dlabel's keys are taken in place. Otherwise the cortical
+    surface is matched hemisphere by hemisphere on vertex number, so a dlabel that holds the cortex only (the Glasser
+    file as released, 59,412 grayordinates) cuts an HCP dtseries that also holds the subcortex (91,282). A dtseries
+    vertex the dlabel does not list gets 0, as the medial wall does. Raises when a hemisphere of the dtseries is
+    missing from the dlabel or the two sit on meshes of different sizes."""
+    lab = np.asarray(labels).ravel().astype(np.int64)
+    if same_grayordinates(axis, dlabel_axis):
+        return np.where(np.asarray(dlabel_axis.surface_mask), lab, 0)
+    out = np.zeros(len(axis), dtype=np.int64)
+    name, lab_name = np.asarray(axis.name), np.asarray(dlabel_axis.name)
+    surf, lab_surf = np.asarray(axis.surface_mask), np.asarray(dlabel_axis.surface_mask)
+    vert, lab_vert = np.asarray(axis.vertex), np.asarray(dlabel_axis.vertex)
+    for struct in _CORTEX:
+        here, there = surf & (name == struct), lab_surf & (lab_name == struct)
+        if not here.any():
+            continue
+        if not there.any():
+            raise ValueError(f'the dtseries has {struct} vertices and the dlabel has none')
+        n, m = axis.nvertices.get(struct), dlabel_axis.nvertices.get(struct)
+        if n != m:
+            raise ValueError(f'the dtseries and the dlabel sit on different meshes ({struct}: {n} against {m} '
+                             'vertices); resample one onto the other\'s mesh')
+        key = np.zeros(m, dtype=np.int64)
+        key[lab_vert[there]] = lab[there]
+        out[here] = key[vert[here]]
+    return out
+
+
 def parcellate_run(dtseries_path, dlabel_path, zscore_vertices=True, return_tr=False):
     """One run's CIFTI dtseries cut by a CIFTI dlabel the paper's way. Returns (time x parcels, keys, names); with
     return_tr=True, (time x parcels, keys, names, TR in seconds from the dtseries header; see series_tr).
 
     Only grayordinates on the cortical surface count, so volume parcels drop out and a parcel with both kinds keeps its
-    surface part."""
+    surface part. The dlabel may hold the cortex alone (the Glasser file as released) or the cortex and subcortex; when
+    its grayordinates differ from the dtseries', the cortex is matched by hemisphere and vertex number, and a dtseries
+    vertex the dlabel does not list (the medial wall) belongs to no parcel. Meshes of different sizes raise."""
     img = _load_cifti(dtseries_path, 'dtseries')
     X, ax = np.asarray(img.get_fdata(dtype=np.float64)), img.header.get_axis(1)
     tr = _series_tr(img, dtseries_path) if return_tr else None
     lab, names, lab_ax = load_dlabel(dlabel_path)
-    if not same_grayordinates(ax, lab_ax):
-        raise ValueError(f'the dtseries and the dlabel list different grayordinates ({len(ax)} against '
-                         f'{len(lab_ax)}; {int(np.sum(ax.surface_mask))} against {int(np.sum(lab_ax.surface_mask))} '
-                         'on the surface)')
-    lab = np.where(np.asarray(lab_ax.surface_mask), lab, 0)
+    lab = _surface_labels(ax, lab_ax, lab)
     if not np.any(lab > 0):
-        raise ValueError('the dlabel has no parcel on the cortical surface')
+        raise ValueError('the dlabel has no parcel on the cortical surface of the dtseries')
     P, keys = parcel_series(X, lab, zscore_vertices=zscore_vertices)
     out = (P, keys, [names.get(int(k), str(k)) for k in keys])
     return out + (tr,) if return_tr else out

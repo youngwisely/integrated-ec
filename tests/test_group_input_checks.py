@@ -100,12 +100,17 @@ def test_broken_worker_pool_says_how_to_fix_it():
         def map(self, *a):
             raise BrokenProcessPool('a child process terminated abruptly')
 
+    import sys
+    main = sys.modules['__main__']
+    before = {k: main.__dict__[k] for k in ('__file__', '__spec__') if k in main.__dict__}
     real = fask_mod.ProcessPoolExecutor
     fask_mod.ProcessPoolExecutor = Broken
     try:
-        _raises(RuntimeError, lambda: fask_frequencies(_X(), n_sub=2, workers=2), '__main__', 'workers=1')
+        _raises(RuntimeError, lambda: fask_frequencies(_X(), n_sub=2, workers=2), 'stopped', 'workers=1')
     finally:
         fask_mod.ProcessPoolExecutor = real
+    after = {k: main.__dict__[k] for k in ('__file__', '__spec__') if k in main.__dict__}
+    assert after.keys() == before.keys() and all(after[k] is before[k] for k in before)   # the script is put back
 
 
 def test_loaders_refuse_nifti_and_swapped_arguments():

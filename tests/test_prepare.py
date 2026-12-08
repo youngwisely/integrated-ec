@@ -95,3 +95,107 @@ def test_parcellate_run_cuts_the_subcortex():
             assert 'cortex_only' in str(e), str(e)
         else:
             raise AssertionError('an unknown argument ran')
+
+
+def _cifti_files(folder, dt_vertices, dl_vertices, dt_mesh=20, dl_mesh=20, dl_subcortex=True, dl_hemis=('L', 'R'),
+                 dl_right_first=False):
+    """A dtseries on dt_vertices per hemisphere plus an 8-voxel structure, and a dlabel on dl_vertices per hemisphere
+    (plus the voxels when dl_subcortex). Keys follow the vertex number, so any two vertex sets agree: 1 and 2 left
+    (vertex below 5 or not), 3 and 4 right, 5 the voxels."""
+    import nibabel as nib
+    from nibabel import cifti2
+
+    def axis(vertices, mesh, hemis, subcortex, right_first=False):
+        order = ('CortexRight', 'CortexLeft') if right_first else ('CortexLeft', 'CortexRight')
+        parts = [cifti2.BrainModelAxis.from_surface(np.asarray(vertices), mesh, h) for h in order if h[6] in hemis]
+        parts[0].affine, parts[0].volume_shape = np.eye(4), (2, 2, 2)
+        if subcortex:
+            parts.append(cifti2.BrainModelAxis.from_mask(np.ones((2, 2, 2), bool), name='thalamus_left',
+                                                         affine=np.eye(4)))
+        bm = parts[0]
+        for p in parts[1:]:
+            bm = bm + p
+        return bm
+
+    def keys(vertices, hemis, subcortex, right_first=False):
+        v = np.asarray(vertices)
+        left = [np.where(v < 5, 1, 2) for h in 'L' if h in hemis]
+        right = [np.where(v < 5, 3, 4) for h in 'R' if h in hemis]
+        out = right + left if right_first else left + right
+        return np.concatenate(out + ([np.full(8, 5)] if subcortex else [])).astype(np.float32)
+
+    table = cifti2.LabelAxis(['labels'], {k: (f'parcel{k}', (1.0, 1.0, 1.0, 1.0)) for k in range(6)})
+    dl, dt = os.path.join(folder, 'atlas.dlabel.nii'), os.path.join(folder, 'run.dtseries.nii')
+    nib.save(nib.Cifti2Image(keys(dl_vertices, dl_hemis, dl_subcortex, dl_right_first)[None, :],
+                             header=(table, axis(dl_vertices, dl_mesh, dl_hemis, dl_subcortex, dl_right_first))), dl)
+    bm = axis(dt_vertices, dt_mesh, ('L', 'R'), True)
+    X = np.random.default_rng(1).standard_normal((40, len(bm))).astype(np.float32)
+    nib.save(nib.Cifti2Image(X, header=(cifti2.SeriesAxis(0, 0.72, 40), bm)), dt)
+    return dl, dt
+
+
+def test_parcellate_run_takes_a_cortex_only_dlabel():
+    """The Glasser dlabel as released holds the cortex only (59,412 grayordinates), the HCP dtseries also the subcortex
+    (91,282): the cortex is matched by hemisphere and vertex, with the same series as a dlabel on the dtseries' own
+    grayordinates. A dlabel on the whole mesh (medial wall included) gives them too."""
+    try:
+        import nibabel  # noqa: F401
+    except ImportError:
+        print('skip: nibabel not installed')
+        return
+    import tempfile
+    from iec.prepare import parcellate_run
+    verts = np.arange(10)
+    with tempfile.TemporaryDirectory() as tmp:
+        same = parcellate_run(*_cifti_files(tmp, verts, verts)[::-1])
+    for dl_vertices, subcortex, right_first in ((verts, False, False), (np.arange(20), False, False),
+                                                (np.arange(20), True, False), (verts, False, True)):
+        with tempfile.TemporaryDirectory() as tmp:
+            P, keys, names = parcellate_run(*_cifti_files(tmp, verts, dl_vertices, dl_subcortex=subcortex,
+                                                          dl_right_first=right_first)[::-1])
+        assert list(keys) == [1, 2, 3, 4] and names == ['parcel1', 'parcel2', 'parcel3', 'parcel4']
+        assert np.array_equal(P, same[0]), (len(dl_vertices), subcortex, right_first)
+
+
+def test_parcellate_run_leaves_unlisted_vertices_out():
+    """A dtseries on the whole mesh (medial wall included) with a dlabel that lists only part of it: the vertices the
+    dlabel does not list belong to no parcel."""
+    try:
+        import nibabel  # noqa: F401
+    except ImportError:
+        print('skip: nibabel not installed')
+        return
+    import tempfile
+    from iec.prepare import load_dtseries, parcel_series, parcellate_run
+    full, part = np.arange(20), np.arange(10)
+    with tempfile.TemporaryDirectory() as tmp:
+        dl, dt = _cifti_files(tmp, full, part, dl_subcortex=False)
+        P, keys, _ = parcellate_run(dt, dl)
+        X, _ = load_dtseries(dt)
+    v = np.r_[full, full]
+    lab = np.r_[np.where(v[:20] < 5, 1, 2), np.where(v[20:] < 5, 3, 4)]
+    lab[np.r_[full, full] >= 10] = 0
+    expected, _ = parcel_series(X, np.r_[lab, np.zeros(8, int)])
+    assert list(keys) == [1, 2, 3, 4] and np.array_equal(P, expected)
+
+
+def test_parcellate_run_refuses_a_dlabel_that_does_not_fit():
+    try:
+        import nibabel  # noqa: F401
+    except ImportError:
+        print('skip: nibabel not installed')
+        return
+    import tempfile
+    from iec.prepare import parcellate_run
+    verts = np.arange(10)
+    for kw, words in ((dict(dl_mesh=30, dl_subcortex=False), 'different meshes'),
+                      (dict(dl_hemis=('L',), dl_subcortex=False), 'has none')):
+        with tempfile.TemporaryDirectory() as tmp:
+            dl, dt = _cifti_files(tmp, verts, verts, **kw)
+            try:
+                parcellate_run(dt, dl)
+            except ValueError as e:
+                assert words in str(e), str(e)
+            else:
+                raise AssertionError(f'a dlabel that does not fit ran: {kw}')
+

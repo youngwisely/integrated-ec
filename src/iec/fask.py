@@ -19,9 +19,12 @@ this build repeats the reference's arithmetic to the bit, and the reference else
 import importlib
 import itertools
 import os
+import sys
+import threading
 import warnings
 from concurrent.futures import ProcessPoolExecutor
 from concurrent.futures.process import BrokenProcessPool
+from contextlib import contextmanager
 
 import numpy as np
 from scipy.special import ndtr
@@ -324,8 +327,8 @@ def fask_frequencies(R, n_sub=100, seed=0, workers=1, **kw):
     Returns dict(adj, orient) of edge shares, rows targets, and backend, the adjacency search that ran ('numba' or
     'python'). R must be finite with no constant region (see iec.var.check_series).
 
-    workers > 1 runs the subsamples in that many new processes, with the same result as workers=1. On macOS and
-    Windows new processes re-import the calling script, so its body must sit under if __name__ == "__main__":.
+    workers > 1 runs the subsamples in that many new processes, with the same result as workers=1. The new processes
+    start without re-running the calling script, so a script needs no if __name__ == "__main__": guard for them.
     kw goes to fask (alpha, skew_threshold, delta, two_cycle_threshold, stable, backend, n); the processes all run the
     backend chosen here. Each subsample needs more rows than regions, so ceil(T/2) <= regions raises ValueError."""
     unknown = sorted(set(kw) - set(_FASK_OPTIONS))
@@ -340,6 +343,32 @@ def fask_frequencies(R, n_sub=100, seed=0, workers=1, **kw):
     return _fask_frequencies(R, n_sub, seed, workers, **kw)
 
 
+_MAIN_LOCK = threading.Lock()
+
+
+@contextmanager
+def _script_hidden():
+    """Hide the calling script from the processes started inside this block.
+
+    On macOS and Windows (and under forkserver) a new process re-imports the script that started Python, found from
+    __main__'s __file__ or __spec__, before it runs anything. A script without an if __name__ == "__main__": guard
+    then re-runs its own body in every worker; under Python 3.9 the parent waits for ever. The workers here need
+    nothing from the script (their functions live in this module), so __file__ and __spec__ are taken off __main__
+    while they start and put back after."""
+    with _MAIN_LOCK:  # two threads must not interleave the save and the restore
+        main = sys.modules.get('__main__')
+        saved = {k: main.__dict__[k] for k in ('__file__', '__spec__') if main is not None and k in main.__dict__}
+        try:
+            if main is not None:
+                main.__dict__.pop('__file__', None)
+                if '__spec__' in saved:
+                    main.__spec__ = None
+            yield
+        finally:
+            if main is not None:
+                main.__dict__.update(saved)
+
+
 def _fask_frequencies(R, n_sub=100, seed=0, workers=1, **kw):
     """fask_frequencies without the input checks, for callers that have made them."""
     R = np.asarray(R, dtype=float)
@@ -350,11 +379,11 @@ def _fask_frequencies(R, n_sub=100, seed=0, workers=1, **kw):
         out = [_one(j) for j in jobs]
     else:
         try:
-            with ProcessPoolExecutor(min(workers, os.cpu_count() or 1), initializer=_init, initargs=(R,)) as ex:
+            with _script_hidden(), ProcessPoolExecutor(min(workers, os.cpu_count() or 1), initializer=_init,
+                                                       initargs=(R,)) as ex:
                 out = list(ex.map(_one, jobs))
         except BrokenProcessPool as e:
-            raise RuntimeError('workers > 1 starts new processes, and they stopped. On macOS and Windows put the body '
-                               'of your script under if __name__ == "__main__":, or use workers=1') from e
+            raise RuntimeError('workers > 1 starts new processes, and they stopped; use workers=1') from e
     orient = np.mean(out, 0)
     adj = np.mean([(o + o.T) > 0 for o in out], 0)
     return dict(adj=adj, orient=orient, backend=kw['backend'])
